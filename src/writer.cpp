@@ -9,17 +9,15 @@
 //
 // Created by AbhishekJalkhare on 23-11-2026.
 //
-void write (Params& obj )
+void write (const std::string& dstnPath ,SharedState& state )
 {
-    // auto& [dstnPath, rbuffer ,fbuffer ,
-    //     mtx, cv,  done_reading, stop_read] = obj;
-    const std::string& dstnPath = obj.path;
-    std::queue<Chunk>& rbuffer = obj.rbuffer;
-    std::queue<Chunk>& fbuffer = obj.fbuffer;
-    std::atomic<bool>& stop_read = obj.stop_read;
-    bool& done_reading = obj.done_reading;
-    std::mutex& mtx = obj.mtx;
-    std::condition_variable& cv = obj.cv;
+    std::queue<Chunk>& rbuffer = state.rbuffer;
+    std::queue<Chunk>& fbuffer = state.fbuffer;
+    std::atomic<bool>& stop_read = state.stop_read;
+    bool& done_reading = state.done_reading;
+    std::mutex& mtx = state.mtx;
+    std::condition_variable& cv = state.cv;
+
     struct Guard
     {
         std::mutex& mtx;

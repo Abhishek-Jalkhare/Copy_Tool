@@ -17,48 +17,22 @@ void storeError (std::mutex& mtx , std::exception_ptr& error , const std::except
 
 void copy_file(const parser_params& params)
 {
-    std::queue<Chunk> rbuffer;
-    std::queue<Chunk> fbuffer;
-    std::mutex mtx;
-    std::condition_variable cv;
-    bool done_reading = false;
-    std::atomic<bool> stop_read = false;
-
+    SharedState state;
     constexpr size_t kBuffers = 6;
     for (size_t i = 0; i < kBuffers; ++i)
     {
-        fbuffer.push(Chunk{ std::vector<char>(params.chunk_size), 0 });
+        state.fbuffer.push(Chunk{ std::vector<char>(params.chunk_size), 0 });
     }
-    
-    Params w_params{
-        params.dstPath,
-        rbuffer,
-        fbuffer,
-        mtx,
-        cv,
-        done_reading,
-        stop_read,
-    };
-
-    Params r_params{
-        params.srcPath,
-        rbuffer,
-        fbuffer,
-        mtx,
-        cv,
-        done_reading,
-        stop_read,
-    };
 
     std::exception_ptr e;
     std::jthread t1([&]()
     {
         try
         {
-            read(r_params);
+            read(params.srcPath ,state);
         }catch (...)
         {
-            storeError(w_params.mtx,e,std::current_exception());
+            storeError(state.mtx,e,std::current_exception());
         }
     });
 
@@ -66,10 +40,10 @@ void copy_file(const parser_params& params)
     {
         try
         {
-            write(w_params);
+            write(params.dstPath,state);
         }catch (...)
         {
-            storeError(w_params.mtx,e,std::current_exception());
+            storeError(state.mtx,e,std::current_exception());
         }
     });
 

@@ -19,17 +19,16 @@ struct Chunk
 };
 
 
-struct Params
+struct SharedState
 {
-    const std::string& path;
-    std::queue<Chunk>& rbuffer;
-    std::queue<Chunk>& fbuffer;
-    std::mutex& mtx;
-    std::condition_variable& cv;
-    bool& done_reading;
-    std::atomic<bool>& stop_read;
-
+    std::queue<Chunk> rbuffer;
+    std::queue<Chunk> fbuffer;
+    std::mutex mtx;
+    std::condition_variable cv;
+    bool done_reading = false;
+    std::atomic<bool> stop_read{false};
 };
+
 
 struct parser_params
 {
@@ -40,10 +39,8 @@ struct parser_params
     const bool force;
 };
 
-void read(Params& obj );
-
-void write (Params& obj);
-
+void read(const std::string& srcPath, SharedState& state);
+void write(const std::string& dstPath, SharedState& state);
 void validate(const parser_params& params);
 
 std::optional<parser_params> parse(int argc, char* argv[]);

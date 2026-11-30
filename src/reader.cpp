@@ -1,5 +1,5 @@
 //
-// Created by AbhishekJalkhare on 23-11-2026.
+// Created by Abhishek Jalkhare on 23-11-2026.
 //
 
 #include <atomic>
@@ -13,15 +13,14 @@
 #include "../Copy_Tool.h"
 
 
-void read(Params& obj)
+void read(const std::string& srcPath, SharedState& state)
 {
-    const std::string& srcPath = obj.path;
-    std::queue<Chunk>& rbuffer = obj.rbuffer;
-    std::queue<Chunk>& fbuffer = obj.fbuffer;
-    std::atomic<bool>& stop_read = obj.stop_read;
-    bool& done_reading = obj.done_reading;
-    std::mutex& mtx = obj.mtx;
-    std::condition_variable& cv = obj.cv;
+    std::queue<Chunk>& rbuffer = state.rbuffer;
+    std::queue<Chunk>& fbuffer = state.fbuffer;
+    std::atomic<bool>& stop_read = state.stop_read;
+    bool& done_reading = state.done_reading;
+    std::mutex& mtx = state.mtx;
+    std::condition_variable& cv = state.cv;
 
     struct Guard
     {
