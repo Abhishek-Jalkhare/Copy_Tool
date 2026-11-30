@@ -18,7 +18,7 @@ void storeError (std::mutex& mtx , std::exception_ptr& error , const std::except
 void copy_file(const parser_params& params)
 {
     SharedState state;
-    constexpr size_t kBuffers = 6;
+    const size_t kBuffers = params.buffers;
     for (size_t i = 0; i < kBuffers; ++i)
     {
         state.fbuffer.push(Chunk{ std::vector<char>(params.chunk_size), 0 });
