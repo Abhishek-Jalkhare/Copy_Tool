@@ -20,8 +20,7 @@ void copy_file(const parser_params& params)
     std::queue<Chunk> rbuffer;
     std::queue<Chunk> fbuffer;
     std::mutex mtx;
-    std::condition_variable not_empty;
-    std::condition_variable not_full;
+    std::condition_variable cv;
     bool done_reading = false;
     std::atomic<bool> stop_read = false;
 
@@ -36,8 +35,7 @@ void copy_file(const parser_params& params)
         rbuffer,
         fbuffer,
         mtx,
-        not_empty,
-        not_full,
+        cv,
         done_reading,
         stop_read,
     };
@@ -47,8 +45,7 @@ void copy_file(const parser_params& params)
         rbuffer,
         fbuffer,
         mtx,
-        not_empty,
-        not_full,
+        cv,
         done_reading,
         stop_read,
     };

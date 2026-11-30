@@ -14,9 +14,9 @@ std::optional<parser_params> parse(int argc, char* argv[])
     po::options_description visible_options("Options Description");
     visible_options.add_options()
         ("help,h", "Display the help message")
-        ("chunk_size,c", po::value<std::streamsize>()->default_value(4 << 20),
+        ("chunk_size,c", po::value<std::streamsize>()->default_value(1 << 20),
             "size in bytes of the chunks read or written at a time")
-        ("buffers,b", po::value<std::size_t>()->default_value(6),
+        ("buffers,b", po::value<std::size_t>()->default_value(8),
             "number of chunk buffers circulating between reader and writer (min 2)")
         ("force,f", po::bool_switch(), "if used replace the content of destination file if present");
 

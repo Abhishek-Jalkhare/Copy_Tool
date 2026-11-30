@@ -16,11 +16,11 @@ void write (Params& obj )
     // ,const bool& done_reading , std::
     // atomic<bool>& stop_read
     auto& [dstnPath, rbuffer ,fbuffer ,
-        mtx, not_empty, not_full, done_reading, stop_read] = obj;
+        mtx, cv,  done_reading, stop_read] = obj;
     struct Guard
     {
         std::mutex& mtx;
-        std::condition_variable& not_full;
+        std::condition_variable& cv;
         std::atomic<bool>& stop_reading;
         ~Guard()
         {
@@ -28,9 +28,9 @@ void write (Params& obj )
                 std::lock_guard<std::mutex> lock(mtx);
                 stop_reading = true;
             }
-            not_full.notify_all();
+            cv.notify_all();
         }
-    } guard{mtx , not_full , stop_read};
+    } guard{mtx , cv , stop_read};
     std::ofstream dst;
     dst.rdbuf()->pubsetbuf(nullptr, 0);   // unbuffered; must be called BEFORE open()
     dst.open(dstnPath, std::ios::binary);
@@ -39,29 +39,34 @@ void write (Params& obj )
         throw std::runtime_error("Unable to open file for writing: " + dstnPath);
     }
     Chunk chunk;
+    bool have = false;
     while (true){
-        std::unique_lock<std::mutex> lock(mtx);
-        not_empty.wait(lock, [&]()
         {
-            return done_reading || !rbuffer.empty();
-        });
-        if (done_reading && rbuffer.empty())
-        {
-            break;
+            std::unique_lock<std::mutex> lock(mtx);
+            if (have)
+            {
+                fbuffer.push(std::move(chunk));
+                have = false;
+                cv.notify_all();
+            }
+            cv.wait(lock, [&]()
+            {
+                return done_reading || !rbuffer.empty();
+            });
+            if (done_reading && rbuffer.empty())
+            {
+                break;
+            }
+            chunk = std::move(rbuffer.front());
+            rbuffer.pop();
         }
-        chunk = std::move(rbuffer.front());
-        rbuffer.pop();
-        lock.unlock();
+
         dst.write(chunk.data.data() , chunk.size);
         if (!dst)
         {
             throw std::runtime_error("I/O error while writing file");
         }
-        {
-            std::lock_guard lck(mtx);
-            fbuffer.push(std::move(chunk));
-        }
-        not_full.notify_one();
+        have = true;
     }
     dst.flush();
     if (!dst)

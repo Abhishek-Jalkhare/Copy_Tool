@@ -10,8 +10,7 @@
 #include <condition_variable>
 
 
-#ifndef COPY_TOOL_COPY_TOOL_H
-#define COPY_TOOL_COPY_TOOL_H
+#pragma once
 
 struct Chunk
 {
@@ -26,8 +25,7 @@ struct Params
     std::queue<Chunk>& rbuffer;
     std::queue<Chunk>& fbuffer;
     std::mutex& mtx;
-    std::condition_variable& not_empty;
-    std::condition_variable& not_full;
+    std::condition_variable& cv;
     bool& done_reading;
     std::atomic<bool>& stop_read;
 
@@ -52,4 +50,4 @@ std::optional<parser_params> parse(int argc, char* argv[]);
 
 void copy_file(const parser_params& params );
 
-#endif //COPY_TOOL_COPY_TOOL_H
+

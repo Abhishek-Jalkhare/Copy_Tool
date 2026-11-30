@@ -131,8 +131,8 @@ static bool sameContent(const std::string& a, const std::string& b)
 int main(int argc, char* argv[])
 {
     std::string exe = R"(C:\Users\AbhishekJalkhare\CLionProjects\Copy_Tool\cmake-build-release\Copy_Tool.exe)";
-    std::string src = "../test/srcfile";
-    std::string dst = "../test/dstfile";
+    std::string src = R"(C:\Users\AbhishekJalkhare\CLionProjects\Copy_Tool\test\srcfile)";
+    std::string dst = R"(C:\Users\AbhishekJalkhare\CLionProjects\Copy_Tool\test\dstfile)";
     std::string extra;
     int runs = 5;
     bool sweep = false;

@@ -16,12 +16,12 @@
 void read(Params& obj)
 {
     auto& [srcPath , rbuffer,fbuffer ,
-        mtx , not_empty ,not_full ,
+        mtx , cv  ,
         done_reading , stop_read ] = obj;
     struct Guard
     {
         std::mutex& mtx;
-        std::condition_variable& not_empty;
+        std::condition_variable& cv;
         bool& done_reading;
         ~Guard()
         {
@@ -29,10 +29,10 @@ void read(Params& obj)
                 std::lock_guard<std::mutex> lock(mtx);
                 done_reading = true;
             }
-            not_empty.notify_all();
+            cv.notify_all();
         }
 
-    } guard(mtx, not_empty, done_reading);
+    } guard(mtx, cv, done_reading);
     std::ifstream src;
     src.rdbuf()->pubsetbuf(nullptr, 0);   // unbuffered; must be called BEFORE open()
     src.open(srcPath, std::ios::binary);
@@ -42,14 +42,21 @@ void read(Params& obj)
     }
 
     // A struct that acts as a guard whenever the function throws it sets done to true then exits
-
-
+    Chunk chunk;
+    bool have = false;
     while (src && !stop_read)
     {
-        Chunk chunk;
+
         {
             std::unique_lock<std::mutex> lock(mtx);
-            not_full.wait(lock, [&]()
+            if (have)
+            {
+                rbuffer.push(std::move(chunk));
+                have = false;
+                cv.notify_one();
+            }
+
+            cv.wait(lock, [&]()
             {
                 return  !fbuffer.empty() || stop_read;
             });
@@ -60,11 +67,12 @@ void read(Params& obj)
         src.read(chunk.data.data(), chunk.data.size());
         chunk.size = src.gcount();
         if (chunk.size <= 0 ) break;
-        {
-            std::lock_guard lock(mtx);
-            rbuffer.push(std::move(chunk));
-        }
-        not_empty.notify_one();
+        have = true;
+    }
+    if (have) // partial chunk
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+        rbuffer.push(std::move(chunk));
     }
     if (src.bad())
     {
