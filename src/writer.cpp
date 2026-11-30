@@ -11,12 +11,15 @@
 //
 void write (Params& obj )
 {
-    // //const std::string& dstnPath, std::queue<std::vector<char>>& buffer,
-    // std::mutex& mtx  , std::condition_variable& not_empty, std::condition_variable& not_full
-    // ,const bool& done_reading , std::
-    // atomic<bool>& stop_read
-    auto& [dstnPath, rbuffer ,fbuffer ,
-        mtx, cv,  done_reading, stop_read] = obj;
+    // auto& [dstnPath, rbuffer ,fbuffer ,
+    //     mtx, cv,  done_reading, stop_read] = obj;
+    const std::string& dstnPath = obj.path;
+    std::queue<Chunk>& rbuffer = obj.rbuffer;
+    std::queue<Chunk>& fbuffer = obj.fbuffer;
+    std::atomic<bool>& stop_read = obj.stop_read;
+    bool& done_reading = obj.done_reading;
+    std::mutex& mtx = obj.mtx;
+    std::condition_variable& cv = obj.cv;
     struct Guard
     {
         std::mutex& mtx;

@@ -21,7 +21,7 @@ struct Chunk
 
 struct Params
 {
-    const std::string& srcPath;
+    const std::string& path;
     std::queue<Chunk>& rbuffer;
     std::queue<Chunk>& fbuffer;
     std::mutex& mtx;
